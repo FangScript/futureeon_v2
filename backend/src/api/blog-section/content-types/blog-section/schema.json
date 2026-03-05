@@ -1,0 +1,30 @@
+{
+  "kind": "singleType",
+  "collectionName": "blog_sections",
+  "info": {
+    "singularName": "blog-section",
+    "pluralName": "blog-sections",
+    "displayName": "Blog Section",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "allPostsLabel": {
+      "type": "string"
+    },
+    "readMoreLabel": {
+      "type": "string"
+    },
+    "readTimePrefix": {
+      "type": "string"
+    }
+  }
+}

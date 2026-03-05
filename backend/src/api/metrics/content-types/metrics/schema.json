@@ -1,0 +1,21 @@
+{
+  "kind": "singleType",
+  "collectionName": "metricses",
+  "info": {
+    "singularName": "metrics",
+    "pluralName": "metricses",
+    "displayName": "Metrics",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "metrics": {
+      "type": "json"
+    }
+  }
+}

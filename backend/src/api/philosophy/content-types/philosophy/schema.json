@@ -1,0 +1,30 @@
+{
+  "kind": "singleType",
+  "collectionName": "philosophys",
+  "info": {
+    "singularName": "philosophy",
+    "pluralName": "philosophys",
+    "displayName": "Philosophy",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "description": {
+      "type": "text"
+    },
+    "bullets": {
+      "type": "json"
+    },
+    "image": {
+      "type": "string"
+    }
+  }
+}

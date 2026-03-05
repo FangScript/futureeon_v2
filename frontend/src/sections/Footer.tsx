@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Mail, Linkedin, Twitter } from 'lucide-react';
-import { footerConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,7 +13,10 @@ export function Footer() {
   const copyrightRef = useRef<HTMLDivElement>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
 
-  if (!footerConfig.copyright) return null;
+  const { data } = useAppContent();
+  const footerData = data?.footer;
+
+  if (!footerData?.copyright) return null;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -56,10 +59,10 @@ export function Footer() {
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
-  }, []);
+  }, [footerData]);
 
-  const marqueeText = footerConfig.marqueeText;
-  const highlightChars = footerConfig.marqueeHighlightChars;
+  const marqueeText = footerData.marqueeText || '';
+  const highlightChars = footerData.marqueeHighlightChars || [];
 
   return (
     <footer
@@ -88,7 +91,7 @@ export function Footer() {
           <div className="marquee-content flex items-center gap-6 md:gap-8 text-4xl md:text-6xl lg:text-7xl font-bold whitespace-nowrap">
             {[...Array(4)].map((_, i) => (
               <span key={i} className="flex items-center gap-6 md:gap-8">
-                {marqueeText.split('').map((char, j) => (
+                {marqueeText.split('').map((char: string, j: number) => (
                   <span
                     key={j}
                     className={
@@ -115,7 +118,7 @@ export function Footer() {
         >
           {/* Column 1 - Nav links */}
           <div className="space-y-3">
-            {footerConfig.navLinks1.map((link) => (
+            {footerData.navLinks1?.map((link: any) => (
               <a
                 key={link.label}
                 href={link.href}
@@ -128,7 +131,7 @@ export function Footer() {
 
           {/* Column 2 - More links */}
           <div className="space-y-3">
-            {footerConfig.navLinks2.map((link) => (
+            {footerData.navLinks2?.map((link: any) => (
               <a
                 key={link.label}
                 href={link.href}
@@ -142,17 +145,17 @@ export function Footer() {
           {/* Column 3 - Contact */}
           <div className="col-span-2 md:col-span-1 space-y-3">
             <a
-              href="mailto:hello@futureon.ai"
+              href={`mailto:${footerData.contactEmail}`}
               className="flex items-center gap-2 text-sm text-[#A7B0C8] hover:text-[#00F0FF] transition-colors duration-300"
             >
               <Mail className="w-4 h-4" />
-              hello@futureon.ai
+              {footerData.contactEmail || "hello@futureon.ai"}
             </a>
             <div className="flex items-center gap-4 pt-2">
-              <a href="#" className="text-[#A7B0C8] hover:text-[#00F0FF] transition-colors">
+              <a href={footerData.socialLinks?.[0]?.url || "#"} className="text-[#A7B0C8] hover:text-[#00F0FF] transition-colors">
                 <Linkedin className="w-5 h-5" />
               </a>
-              <a href="#" className="text-[#A7B0C8] hover:text-[#00F0FF] transition-colors">
+              <a href={footerData.socialLinks?.[1]?.url || "#"} className="text-[#A7B0C8] hover:text-[#00F0FF] transition-colors">
                 <Twitter className="w-5 h-5" />
               </a>
             </div>
@@ -161,10 +164,10 @@ export function Footer() {
           {/* Column 4 - CTA */}
           <div className="col-span-2 md:col-span-1 md:text-right">
             <a
-              href={footerConfig.ctaHref}
+              href={footerData.ctaHref || "#contact"}
               className="inline-flex items-center gap-2 text-lg md:text-xl font-semibold text-white hover:text-[#00F0FF] transition-colors duration-300 group"
             >
-              {footerConfig.ctaText}
+              {footerData.ctaText || "Let's Talk"}
               <span className="w-8 h-8 rounded-full border border-white/30 flex items-center justify-center group-hover:border-[#00F0FF] group-hover:bg-[#00F0FF]/10 transition-all duration-300">
                 <ArrowUpRight className="w-4 h-4" />
               </span>
@@ -178,10 +181,10 @@ export function Footer() {
           className="pt-6 md:pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-3"
         >
           <p className="text-xs md:text-sm text-white/40">
-            {footerConfig.copyright}
+            {footerData.copyright}
           </p>
           <p className="text-xs md:text-sm text-white/30">
-            {footerConfig.tagline}
+            {footerData.tagline}
           </p>
         </div>
       </div>

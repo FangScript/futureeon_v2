@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Menu, X } from 'lucide-react';
-import { navigationConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -11,7 +11,10 @@ export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  if (!navigationConfig.logo) return null;
+  const { data } = useAppContent();
+  const navData = data?.navigation;
+
+  if (!navData?.logo) return null;
 
   useEffect(() => {
     const trigger = ScrollTrigger.create({
@@ -36,29 +39,34 @@ export function Navigation() {
     }
   };
 
+  const navItems = navData.items || [
+    { label: "Work", href: "#works" },
+    { label: "Services", href: "#services" },
+    { label: "AI Lab", href: "#ai-lab" },
+    { label: "Insights", href: "#blog" },
+    { label: "Contact", href: "#contact" }
+  ];
+
   return (
     <>
       <nav
         ref={navRef}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          isScrolled
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${isScrolled
             ? 'bg-[#05060B]/80 backdrop-blur-md py-4'
             : 'bg-transparent py-6'
-        }`}
+          }`}
       >
         <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-20 flex items-center justify-between">
-          {/* Logo */}
           <a
             href="#hero"
             onClick={(e) => handleNavClick(e, '#hero')}
             className="text-xl font-bold text-white hover:text-[#00F0FF] transition-colors duration-300"
           >
-            {navigationConfig.logo}
+            {navData.logo}
           </a>
 
-          {/* Desktop nav */}
           <div className="hidden lg:flex items-center gap-8">
-            {navigationConfig.items.map((item) => (
+            {navItems.map((item: any) => (
               <a
                 key={item.label}
                 href={item.href}
@@ -69,8 +77,7 @@ export function Navigation() {
                 <span className="absolute -bottom-1 left-0 w-0 h-px bg-[#00F0FF] group-hover:w-full transition-all duration-300" />
               </a>
             ))}
-            
-            {/* CTA Button */}
+
             <a
               href="#contact"
               onClick={(e) => handleNavClick(e, '#contact')}
@@ -80,7 +87,6 @@ export function Navigation() {
             </a>
           </div>
 
-          {/* Mobile menu button */}
           <button
             className="lg:hidden w-10 h-10 flex items-center justify-center text-white"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -94,16 +100,14 @@ export function Navigation() {
         </div>
       </nav>
 
-      {/* Mobile menu */}
       <div
-        className={`fixed inset-0 z-40 bg-[#05060B]/95 backdrop-blur-lg transition-all duration-500 lg:hidden ${
-          isMobileMenuOpen
+        className={`fixed inset-0 z-40 bg-[#05060B]/95 backdrop-blur-lg transition-all duration-500 lg:hidden ${isMobileMenuOpen
             ? 'opacity-100 pointer-events-auto'
             : 'opacity-0 pointer-events-none'
-        }`}
+          }`}
       >
         <div className="flex flex-col items-center justify-center h-full gap-8">
-          {navigationConfig.items.map((item, i) => (
+          {navItems.map((item: any, i: number) => (
             <a
               key={item.label}
               href={item.href}
@@ -120,8 +124,7 @@ export function Navigation() {
               {item.label}
             </a>
           ))}
-          
-          {/* Mobile CTA */}
+
           <a
             href="#contact"
             onClick={(e) => handleNavClick(e, '#contact')}
@@ -131,7 +134,7 @@ export function Navigation() {
                 ? 'translateY(0)'
                 : 'translateY(20px)',
               opacity: isMobileMenuOpen ? 1 : 0,
-              transition: `all 0.5s cubic-bezier(0.16, 1, 0.3, 1) ${navigationConfig.items.length * 0.1}s`,
+              transition: `all 0.5s cubic-bezier(0.16, 1, 0.3, 1) ${navItems.length * 0.1}s`,
             }}
           >
             Book a Call

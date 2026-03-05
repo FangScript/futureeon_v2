@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
-import { worksConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,7 +14,10 @@ export function Works() {
   const [, setHoveredIndex] = useState<number | null>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
 
-  if (!worksConfig.title || worksConfig.projects.length === 0) return null;
+  const { data } = useAppContent();
+  const worksData = data?.works;
+
+  if (!worksData?.title || !worksData?.projects || worksData.projects.length === 0) return null;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -76,7 +79,7 @@ export function Works() {
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
-  }, []);
+  }, [worksData]); // Re-attach when data finishes loading 
 
   const handleMouseMove = (
     e: React.MouseEvent<HTMLDivElement>,
@@ -110,7 +113,7 @@ export function Works() {
     setHoveredIndex(null);
   };
 
-  const titleChars = worksConfig.title.split('');
+  const titleChars = worksData.title.split('');
 
   return (
     <section
@@ -125,7 +128,7 @@ export function Works() {
           ref={titleRef}
           className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4"
         >
-          {titleChars.map((char, i) => (
+          {titleChars.map((char: string, i: number) => (
             <span key={i} className="char inline-block">
               {char === ' ' ? '\u00A0' : char}
             </span>
@@ -135,22 +138,21 @@ export function Works() {
           ref={subtitleRef}
           className="text-lg text-[#A7B0C8] max-w-2xl"
         >
-          {worksConfig.subtitle}
+          {worksData.subtitle}
         </p>
       </div>
 
       {/* Projects Grid */}
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-20">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-          {worksConfig.projects.map((project, index) => (
+          {worksData.projects.map((project: any, index: number) => (
             <div
-              key={project.id}
+              key={project.id || index}
               ref={(el) => {
                 cardsRef.current[index] = el;
               }}
-              className={`relative group cursor-pointer preserve-3d ${
-                index % 2 === 0 ? 'md:-translate-y-4' : 'md:translate-y-4'
-              }`}
+              className={`relative group cursor-pointer preserve-3d ${index % 2 === 0 ? 'md:-translate-y-4' : 'md:translate-y-4'
+                }`}
               style={{
                 transformStyle: 'preserve-3d',
                 willChange: 'transform',

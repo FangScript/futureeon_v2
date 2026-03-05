@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { processConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -10,7 +10,10 @@ export function Process() {
   const headerRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
 
-  if (!processConfig.title) return null;
+  const { data } = useAppContent();
+  const processData = data?.process;
+
+  if (!processData?.title) return null;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -33,7 +36,7 @@ export function Process() {
 
       // Cards animation with stagger
       const cards = cardsRef.current?.querySelectorAll('.process-card');
-      if (cards) {
+      if (cards && cards.length > 0) {
         gsap.fromTo(
           cards,
           { y: 30, opacity: 0 },
@@ -56,7 +59,7 @@ export function Process() {
           const numberEl = card.querySelector('.step-number');
           if (numberEl) {
             const finalNumber = parseInt(numberEl.getAttribute('data-value') || '0');
-            
+
             ScrollTrigger.create({
               trigger: card,
               start: 'top 80%',
@@ -84,7 +87,9 @@ export function Process() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [processData]);
+
+  const steps = processData.steps || [];
 
   return (
     <section
@@ -97,7 +102,7 @@ export function Process() {
         {/* Header */}
         <div ref={headerRef} className="text-center mb-16 md:mb-20">
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
-            {processConfig.title}
+            {processData.title}
           </h2>
         </div>
 
@@ -106,7 +111,7 @@ export function Process() {
           ref={cardsRef}
           className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8"
         >
-          {processConfig.steps.map((step, index) => (
+          {steps.map((step: any, index: number) => (
             <div
               key={index}
               className="process-card glass-card p-8 md:p-10 relative"
@@ -132,7 +137,7 @@ export function Process() {
               </p>
 
               {/* Connector line (hidden on last item and mobile) */}
-              {index < processConfig.steps.length - 1 && (
+              {index < steps.length - 1 && (
                 <div className="hidden md:block absolute top-1/2 -right-4 w-8 h-px bg-gradient-to-r from-[#00F0FF]/50 to-transparent" />
               )}
             </div>

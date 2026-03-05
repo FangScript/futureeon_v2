@@ -1,0 +1,45 @@
+{
+  "kind": "singleType",
+  "collectionName": "abouts",
+  "info": {
+    "singularName": "about",
+    "pluralName": "abouts",
+    "displayName": "About",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "titleLine1": {
+      "type": "string"
+    },
+    "titleLine2": {
+      "type": "string"
+    },
+    "description": {
+      "type": "text"
+    },
+    "image1": {
+      "type": "string"
+    },
+    "image1Alt": {
+      "type": "string"
+    },
+    "image2": {
+      "type": "string"
+    },
+    "image2Alt": {
+      "type": "string"
+    },
+    "authorImage": {
+      "type": "string"
+    },
+    "authorName": {
+      "type": "string"
+    },
+    "authorBio": {
+      "type": "text"
+    }
+  }
+}

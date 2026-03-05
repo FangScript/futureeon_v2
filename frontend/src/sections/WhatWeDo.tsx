@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { whatWeDoConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
 import { Brain, Workflow, Database } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -17,7 +17,10 @@ export function WhatWeDo() {
   const headerRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
 
-  if (!whatWeDoConfig.title) return null;
+  const { data } = useAppContent();
+  const whatWeDoData = data?.whatWeDo;
+
+  if (!whatWeDoData?.title) return null;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -40,7 +43,7 @@ export function WhatWeDo() {
 
       // Cards animation with stagger
       const cards = cardsRef.current?.querySelectorAll('.service-card');
-      if (cards) {
+      if (cards && cards.length > 0) {
         gsap.fromTo(
           cards,
           { y: 40, opacity: 0, rotateX: 8 },
@@ -62,7 +65,9 @@ export function WhatWeDo() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [whatWeDoData]); // Re-run animation setup if data loads later
+
+  const items = whatWeDoData.items || [];
 
   return (
     <section
@@ -75,10 +80,10 @@ export function WhatWeDo() {
         {/* Header */}
         <div ref={headerRef} className="text-center mb-16 md:mb-20">
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
-            {whatWeDoConfig.title}
+            {whatWeDoData.title}
           </h2>
           <p className="text-lg text-[#A7B0C8] max-w-2xl mx-auto">
-            {whatWeDoConfig.subtitle}
+            {whatWeDoData.subtitle}
           </p>
         </div>
 
@@ -87,7 +92,7 @@ export function WhatWeDo() {
           ref={cardsRef}
           className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8"
         >
-          {whatWeDoConfig.items.map((item, index) => {
+          {items.map((item: any, index: number) => {
             const Icon = iconMap[item.icon] || Brain;
             return (
               <div

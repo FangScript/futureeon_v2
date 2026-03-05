@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Plus } from 'lucide-react';
-import { faqConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,7 +13,10 @@ export function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
 
-  if (!faqConfig.title || faqConfig.faqs.length === 0) return null;
+  const { data } = useAppContent();
+  const faqData = data?.faq;
+
+  if (!faqData?.title || !faqData?.faqs || faqData.faqs.length === 0) return null;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -52,11 +55,13 @@ export function FAQ() {
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
-  }, []);
+  }, [faqData]);
 
   const toggleItem = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
   };
+
+  const faqs = faqData.faqs || [];
 
   return (
     <section
@@ -71,14 +76,14 @@ export function FAQ() {
           ref={titleRef}
           className="text-3xl md:text-4xl lg:text-5xl font-bold text-white text-center mb-16 md:mb-20"
         >
-          {faqConfig.title}
+          {faqData.title}
         </h2>
 
         {/* FAQ items */}
         <div className="space-y-4">
-          {faqConfig.faqs.map((faq, index) => (
+          {faqs.map((faq: any, index: number) => (
             <div
-              key={index}
+              key={faq.id || index}
               ref={(el) => {
                 itemsRef.current[index] = el;
               }}
@@ -86,28 +91,25 @@ export function FAQ() {
             >
               {/* Question */}
               <button
-                className={`w-full px-6 py-5 md:px-8 md:py-6 flex items-center justify-between text-left transition-all duration-300 ${
-                  openIndex === index
+                className={`w-full px-6 py-5 md:px-8 md:py-6 flex items-center justify-between text-left transition-all duration-300 ${openIndex === index
                     ? 'bg-white/5'
                     : 'hover:bg-white/[0.02]'
-                }`}
+                  }`}
                 onClick={() => toggleItem(index)}
               >
                 <h3
-                  className={`text-base md:text-lg text-white pr-8 transition-all duration-200 ${
-                    openIndex === index ? 'font-semibold' : 'font-normal'
-                  }`}
+                  className={`text-base md:text-lg text-white pr-8 transition-all duration-200 ${openIndex === index ? 'font-semibold' : 'font-normal'
+                    }`}
                 >
                   {faq.question}
                 </h3>
 
                 {/* Plus icon */}
                 <div
-                  className={`flex-shrink-0 w-8 h-8 rounded-full border border-white/30 flex items-center justify-center transition-all duration-300 ${
-                    openIndex === index
+                  className={`flex-shrink-0 w-8 h-8 rounded-full border border-white/30 flex items-center justify-center transition-all duration-300 ${openIndex === index
                       ? 'bg-[#00F0FF] border-[#00F0FF] rotate-45'
                       : 'hover:border-white'
-                  }`}
+                    }`}
                 >
                   <Plus className={`w-4 h-4 ${openIndex === index ? 'text-black' : 'text-white'}`} />
                 </div>
@@ -115,11 +117,10 @@ export function FAQ() {
 
               {/* Answer */}
               <div
-                className={`overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                  openIndex === index
+                className={`overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${openIndex === index
                     ? 'max-h-[500px] opacity-100'
                     : 'max-h-0 opacity-0'
-                }`}
+                  }`}
               >
                 <div className="px-6 pb-6 md:px-8 md:pb-8">
                   <p className="text-base text-[#A7B0C8] leading-relaxed">

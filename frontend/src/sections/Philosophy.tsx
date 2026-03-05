@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { philosophyConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,7 +13,10 @@ export function Philosophy() {
   const bulletsRef = useRef<HTMLDivElement>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
 
-  if (!philosophyConfig.title) return null;
+  const { data } = useAppContent();
+  const philosophyData = data?.philosophy;
+
+  if (!philosophyData?.title) return null;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -101,7 +104,8 @@ export function Philosophy() {
     };
   }, []);
 
-  const headlineWords = philosophyConfig.title.split(' ');
+  const headlineWords = philosophyData.title ? philosophyData.title.split(' ') : [];
+  const bullets = philosophyData.bullets || [];
 
   return (
     <section
@@ -119,12 +123,12 @@ export function Philosophy() {
             style={{ willChange: 'transform, opacity' }}
           >
             <img
-              src={philosophyConfig.image}
-              alt="Philosophy"
+              src={philosophyData.image}
+              alt={data?.siteSettings?.title || "Philosophy"}
               className="w-full h-full object-cover"
               style={{ filter: 'brightness(0.85) saturate(0.9)' }}
             />
-            <div 
+            <div
               className="absolute inset-0 pointer-events-none"
               style={{ background: 'linear-gradient(135deg, rgba(0, 240, 255, 0.05) 0%, transparent 50%)' }}
             />
@@ -137,7 +141,7 @@ export function Philosophy() {
             style={{ willChange: 'transform, opacity' }}
           >
             {/* Micro label */}
-            <div className="micro-label mb-4">{philosophyConfig.subtitle}</div>
+            <div className="micro-label mb-4">{philosophyData.subtitle}</div>
 
             {/* Content */}
             <div className="flex-1 flex flex-col justify-center">
@@ -146,7 +150,7 @@ export function Philosophy() {
                 ref={headlineRef}
                 className="text-2xl md:text-3xl lg:text-4xl xl:text-[44px] font-bold text-white leading-[1.1] tracking-tight mb-6"
               >
-                {headlineWords.map((word, i) => (
+                {headlineWords.map((word: string, i: number) => (
                   <span key={i} className="word inline-block mr-[0.25em]">
                     {word}
                   </span>
@@ -155,12 +159,12 @@ export function Philosophy() {
 
               {/* Description */}
               <p className="text-base md:text-lg text-[#A7B0C8] leading-relaxed max-w-xl mb-8">
-                {philosophyConfig.description}
+                {philosophyData.description}
               </p>
 
               {/* Bullets grid */}
               <div ref={bulletsRef} className="grid grid-cols-2 gap-3 md:gap-4">
-                {philosophyConfig.bullets.map((bullet, index) => (
+                {bullets.map((bullet: string, index: number) => (
                   <div
                     key={index}
                     className="bullet-item flex items-center gap-3"

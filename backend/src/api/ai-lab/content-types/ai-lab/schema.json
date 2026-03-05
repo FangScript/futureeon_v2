@@ -1,0 +1,33 @@
+{
+  "kind": "singleType",
+  "collectionName": "ai_labs",
+  "info": {
+    "singularName": "ai-lab",
+    "pluralName": "ai-labs",
+    "displayName": "Ai Lab",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "description": {
+      "type": "text"
+    },
+    "experiments": {
+      "type": "json"
+    },
+    "ctaText": {
+      "type": "string"
+    },
+    "image": {
+      "type": "string"
+    }
+  }
+}

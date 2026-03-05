@@ -1,0 +1,24 @@
+{
+  "kind": "singleType",
+  "collectionName": "pricing_sections",
+  "info": {
+    "singularName": "pricing-section",
+    "pluralName": "pricing-sections",
+    "displayName": "Pricing Section",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "ctaButtonText": {
+      "type": "string"
+    }
+  }
+}

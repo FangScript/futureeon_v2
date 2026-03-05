@@ -1,0 +1,21 @@
+{
+  "kind": "singleType",
+  "collectionName": "works_sections",
+  "info": {
+    "singularName": "works-section",
+    "pluralName": "works-sections",
+    "displayName": "Works Section",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    }
+  }
+}

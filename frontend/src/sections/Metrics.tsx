@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { metricsConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -10,7 +10,10 @@ export function Metrics() {
   const headerRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
 
-  if (!metricsConfig.title) return null;
+  const { data } = useAppContent();
+  const metricsData = data?.metrics;
+
+  if (!metricsData?.title) return null;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -33,7 +36,7 @@ export function Metrics() {
 
       // Cards animation
       const cards = cardsRef.current?.querySelectorAll('.metric-card');
-      if (cards) {
+      if (cards && cards.length > 0) {
         gsap.fromTo(
           cards,
           { scale: 0.98, opacity: 0 },
@@ -93,7 +96,9 @@ export function Metrics() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [metricsData]);
+
+  const metrics = metricsData.metrics || [];
 
   return (
     <section
@@ -106,7 +111,7 @@ export function Metrics() {
         {/* Header */}
         <div ref={headerRef} className="text-center mb-16 md:mb-20">
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
-            {metricsConfig.title}
+            {metricsData.title}
           </h2>
         </div>
 
@@ -115,7 +120,7 @@ export function Metrics() {
           ref={cardsRef}
           className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8"
         >
-          {metricsConfig.metrics.map((metric, index) => (
+          {metrics.map((metric: any, index: number) => (
             <div
               key={index}
               className="metric-card glass-card p-8 md:p-12 text-center"

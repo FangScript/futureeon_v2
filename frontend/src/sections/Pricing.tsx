@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Check } from 'lucide-react';
-import { pricingConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,9 +14,12 @@ export function Pricing() {
   const [animatedPrices, setAnimatedPrices] = useState<number[]>([]);
   const triggersRef = useRef<ScrollTrigger[]>([]);
 
-  if (!pricingConfig.title || pricingConfig.plans.length === 0) return null;
+  const { data } = useAppContent();
+  const pricingData = data?.pricing;
 
-  const plans = pricingConfig.plans;
+  if (!pricingData?.title || !pricingData?.plans || pricingData.plans.length === 0) return null;
+
+  const plans = pricingData.plans;
 
   useEffect(() => {
     setAnimatedPrices(new Array(plans.length).fill(0));
@@ -81,7 +84,7 @@ export function Pricing() {
         });
 
         // Animate price counters
-        plans.forEach((plan, i) => {
+        plans.forEach((plan: any, i: number) => {
           if (plan.price === 0) return;
           const obj = { value: 0 };
           gsap.to(obj, {
@@ -107,7 +110,7 @@ export function Pricing() {
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
-  }, []);
+  }, [pricingData, plans.length]);
 
   const handleCardHover = (index: number, isEntering: boolean) => {
     const card = cardsRef.current[index];
@@ -144,24 +147,23 @@ export function Pricing() {
             ref={titleRef}
             className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4"
           >
-            {pricingConfig.title}
+            {pricingData.title}
           </h2>
           <p ref={subtitleRef} className="text-lg text-[#A7B0C8]">
-            {pricingConfig.subtitle}
+            {pricingData.subtitle}
           </p>
         </div>
 
         {/* Pricing cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
-          {plans.map((plan, index) => (
+          {plans.map((plan: any, index: number) => (
             <div
-              key={plan.id}
+              key={plan.id || index}
               ref={(el) => {
                 cardsRef.current[index] = el;
               }}
-              className={`glass-card p-6 md:p-8 relative ${
-                plan.featured ? 'border-[#00F0FF]/30' : ''
-              }`}
+              className={`glass-card p-6 md:p-8 relative ${plan.featured ? 'border-[#00F0FF]/30' : ''
+                }`}
               style={{
                 willChange: 'transform, box-shadow',
               }}
@@ -192,7 +194,7 @@ export function Pricing() {
 
               {/* Features */}
               <ul className="space-y-3 mb-8">
-                {plan.features.map((feature, i) => (
+                {plan.features.map((feature: string, i: number) => (
                   <li
                     key={i}
                     className="feature-item flex items-center gap-3 text-sm text-[#A7B0C8]"
@@ -205,13 +207,12 @@ export function Pricing() {
 
               {/* CTA Button */}
               <button
-                className={`w-full py-3 text-sm font-semibold rounded-lg transition-all duration-300 ${
-                  plan.featured
+                className={`w-full py-3 text-sm font-semibold rounded-lg transition-all duration-300 ${plan.featured
                     ? 'bg-[#00F0FF] text-[#05060B] hover:shadow-[0_0_20px_rgba(0,240,255,0.3)]'
                     : 'bg-white/10 text-white hover:bg-white/20 border border-white/10'
-                }`}
+                  }`}
               >
-                {pricingConfig.ctaButtonText}
+                {pricingData.ctaButtonText || "Choose Plan"}
               </button>
             </div>
           ))}

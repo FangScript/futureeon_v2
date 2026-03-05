@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { heroConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
 import { ArrowRight } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -14,7 +14,10 @@ export function Hero() {
   const ctaRef = useRef<HTMLDivElement>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
 
-  if (!heroConfig.title) return null;
+  const { data } = useAppContent();
+  const heroData = data?.hero;
+
+  if (!heroData?.title) return null;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -107,8 +110,8 @@ export function Hero() {
     };
   }, []);
 
-  // Split headline into words
-  const headlineWords = heroConfig.title.split(' ');
+  // Split headline into words safely
+  const headlineWords = heroData.title ? heroData.title.split(' ') : [];
 
   return (
     <section
@@ -127,13 +130,13 @@ export function Hero() {
             style={{ willChange: 'transform, opacity' }}
           >
             <img
-              src={heroConfig.backgroundImage}
-              alt="Futureon AI Engineering"
+              src={heroData.backgroundImage}
+              alt={data?.siteSettings?.title || "Hero"}
               className="w-full h-full object-cover"
               style={{ filter: 'brightness(0.85) saturate(0.9)' }}
             />
             {/* Subtle cyan overlay */}
-            <div 
+            <div
               className="absolute inset-0 pointer-events-none"
               style={{ background: 'linear-gradient(135deg, rgba(0, 240, 255, 0.05) 0%, transparent 50%)' }}
             />
@@ -154,7 +157,7 @@ export function Hero() {
                 ref={headlineRef}
                 className="text-3xl md:text-4xl lg:text-5xl xl:text-[56px] font-bold text-white leading-[1.05] tracking-tight mb-6"
               >
-                {headlineWords.map((word, i) => (
+                {headlineWords.map((word: string, i: number) => (
                   <span key={i} className="word inline-block mr-[0.25em]">
                     {word}
                   </span>
@@ -163,7 +166,7 @@ export function Hero() {
 
               {/* Subtitle */}
               <p className="text-base md:text-lg text-[#A7B0C8] leading-relaxed max-w-xl">
-                {heroConfig.subtitle}
+                {heroData.subtitle}
               </p>
             </div>
 
@@ -173,8 +176,8 @@ export function Hero() {
                 Book a Strategy Call
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <a 
-                href="#works" 
+              <a
+                href="#works"
                 className="inline-block mt-4 text-sm text-[#A7B0C8] hover:text-[#00F0FF] transition-colors duration-300"
               >
                 View case studies →
@@ -184,20 +187,22 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Services label - vertical left */}
-      <div
-        className="absolute left-4 md:left-8 bottom-24 md:bottom-32 z-30 hidden lg:flex flex-col items-center gap-4"
-        style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
-      >
-        <span className="text-xs text-white/40 tracking-widest font-mono">
-          {heroConfig.servicesLabel}
-        </span>
-      </div>
+      {heroData.servicesLabel && (
+        <div
+          className="absolute left-4 md:left-8 bottom-24 md:bottom-32 z-30 hidden lg:flex flex-col items-center gap-4"
+          style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
+        >
+          <span className="text-xs text-white/40 tracking-widest font-mono">
+            {heroData.servicesLabel}
+          </span>
+        </div>
+      )}
 
-      {/* Copyright - bottom right */}
-      <div className="absolute right-4 md:right-8 bottom-4 md:bottom-8 z-30">
-        <span className="text-xs text-white/30 font-mono">{heroConfig.copyright}</span>
-      </div>
+      {heroData.copyright && (
+        <div className="absolute right-4 md:right-8 bottom-4 md:bottom-8 z-30">
+          <span className="text-xs text-white/30 font-mono">{heroData.copyright}</span>
+        </div>
+      )}
     </section>
   );
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Quote } from 'lucide-react';
-import { testimonialsConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,7 +12,10 @@ export function Testimonials() {
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
   const triggersRef = useRef<ScrollTrigger[]>([]);
 
-  if (!testimonialsConfig.title || testimonialsConfig.testimonials.length === 0) return null;
+  const { data } = useAppContent();
+  const testimonialsData = data?.testimonials;
+
+  if (!testimonialsData?.title || !testimonialsData?.testimonials || testimonialsData.testimonials.length === 0) return null;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -76,7 +79,9 @@ export function Testimonials() {
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
-  }, []);
+  }, [testimonialsData]);
+
+  const testimonials = testimonialsData.testimonials || [];
 
   return (
     <section
@@ -91,14 +96,14 @@ export function Testimonials() {
           ref={titleRef}
           className="text-3xl md:text-4xl lg:text-5xl font-bold text-white text-center mb-16 md:mb-20"
         >
-          {testimonialsConfig.title}
+          {testimonialsData.title}
         </h2>
 
         {/* Testimonial cards */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-          {testimonialsConfig.testimonials.map((testimonial, index) => (
+          {testimonials.map((testimonial: any, index: number) => (
             <div
-              key={testimonial.id}
+              key={testimonial.id || index}
               ref={(el) => {
                 cardsRef.current[index] = el;
               }}

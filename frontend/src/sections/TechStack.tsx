@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { techStackConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
 import { Cloud, Shield, Zap } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -12,7 +12,10 @@ export function TechStack() {
   const logosRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
 
-  if (!techStackConfig.title) return null;
+  const { data } = useAppContent();
+  const techStackData = data?.techStack;
+
+  if (!techStackData?.title) return null;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -51,7 +54,7 @@ export function TechStack() {
 
       // Cards animation
       const cards = cardsRef.current?.querySelectorAll('.capability-card');
-      if (cards) {
+      if (cards && cards.length > 0) {
         gsap.fromTo(
           cards,
           { y: 30, opacity: 0 },
@@ -72,7 +75,10 @@ export function TechStack() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [techStackData]);
+
+  const technologies = techStackData.technologies || [];
+  const capabilities = techStackData.capabilities || [];
 
   return (
     <section
@@ -85,9 +91,9 @@ export function TechStack() {
         {/* Header */}
         <div ref={headerRef} className="text-center mb-12 md:mb-16">
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
-            {techStackConfig.title}
+            {techStackData.title}
           </h2>
-          <p className="text-lg text-[#A7B0C8]">{techStackConfig.subtitle}</p>
+          <p className="text-lg text-[#A7B0C8]">{techStackData.subtitle}</p>
         </div>
 
         {/* Tech logos marquee */}
@@ -102,8 +108,8 @@ export function TechStack() {
           {/* Scrolling logos */}
           <div className="marquee-container">
             <div className="marquee-content flex items-center gap-12 md:gap-16">
-              {[...techStackConfig.technologies, ...techStackConfig.technologies].map(
-                (tech, index) => (
+              {[...technologies, ...technologies].map(
+                (tech: string, index: number) => (
                   <span
                     key={index}
                     className="tech-logo text-lg md:text-xl whitespace-nowrap"
@@ -121,7 +127,7 @@ export function TechStack() {
           ref={cardsRef}
           className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8"
         >
-          {techStackConfig.capabilities.map((cap, index) => {
+          {capabilities.map((cap: any, index: number) => {
             const icons = [Cloud, Shield, Zap];
             const Icon = icons[index] || Cloud;
             return (

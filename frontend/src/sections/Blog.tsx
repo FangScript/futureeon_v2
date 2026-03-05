@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Clock, Calendar } from 'lucide-react';
-import { blogConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,7 +13,10 @@ export function Blog() {
   const postsRef = useRef<(HTMLDivElement | null)[]>([]);
   const triggersRef = useRef<ScrollTrigger[]>([]);
 
-  if (!blogConfig.title || blogConfig.posts.length === 0) return null;
+  const { data } = useAppContent();
+  const blogData = data?.blog;
+
+  if (!blogData?.title || !blogData?.posts || blogData.posts.length === 0) return null;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -60,7 +63,9 @@ export function Blog() {
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
-  }, []);
+  }, [blogData]);
+
+  const posts = blogData.posts || [];
 
   return (
     <section
@@ -77,29 +82,29 @@ export function Blog() {
               ref={titleRef}
               className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4"
             >
-              {blogConfig.title}
+              {blogData.title}
             </h2>
             <p
               ref={descRef}
               className="text-lg text-[#A7B0C8] max-w-xl"
             >
-              {blogConfig.subtitle}
+              {blogData.subtitle}
             </p>
           </div>
 
           <button
             className="hidden lg:flex items-center gap-2 text-base text-[#A7B0C8] hover:text-[#00F0FF] transition-colors duration-300 mt-8 lg:mt-0 group"
           >
-            {blogConfig.allPostsLabel}
+            {blogData.allPostsLabel}
             <ArrowUpRight className="w-5 h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300" />
           </button>
         </div>
 
         {/* Blog posts grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-          {blogConfig.posts.map((post, index) => (
+          {posts.map((post: any, index: number) => (
             <div
-              key={post.id}
+              key={post.id || index}
               ref={(el) => {
                 postsRef.current[index] = el;
               }}
@@ -131,7 +136,7 @@ export function Blog() {
                 <div className="flex items-center gap-4 mb-3 text-sm text-[#A7B0C8]">
                   <span className="flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5" />
-                    {blogConfig.readTimePrefix}{post.readTime}
+                    {blogData.readTimePrefix || 'Read time: '}{post.readTime}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5" />
@@ -151,7 +156,7 @@ export function Blog() {
 
                 {/* Read more */}
                 <div className="flex items-center gap-2 text-sm text-[#A7B0C8] group-hover:text-[#00F0FF] transition-colors duration-300">
-                  {blogConfig.readMoreLabel}
+                  {blogData.readMoreLabel}
                   <ArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300" />
                 </div>
               </div>

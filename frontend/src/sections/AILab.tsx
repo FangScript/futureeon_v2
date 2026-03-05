@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { aiLabConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
 import { ArrowRight } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -14,7 +14,10 @@ export function AILab() {
   const bulletsRef = useRef<HTMLDivElement>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
 
-  if (!aiLabConfig.title) return null;
+  const { data } = useAppContent();
+  const aiLabData = data?.aiLab;
+
+  if (!aiLabData?.title) return null;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -100,7 +103,8 @@ export function AILab() {
     };
   }, []);
 
-  const headlineWords = aiLabConfig.title.split(' ');
+  const headlineWords = aiLabData.title ? aiLabData.title.split(' ') : [];
+  const experiments = aiLabData.experiments || [];
 
   return (
     <section
@@ -118,12 +122,12 @@ export function AILab() {
             style={{ willChange: 'transform, opacity' }}
           >
             <img
-              src={aiLabConfig.image}
-              alt="AI Lab"
+              src={aiLabData.image}
+              alt={data?.siteSettings?.title || "AI Lab"}
               className="w-full h-full object-cover"
               style={{ filter: 'brightness(0.85) saturate(0.9)' }}
             />
-            <div 
+            <div
               className="absolute inset-0 pointer-events-none"
               style={{ background: 'linear-gradient(135deg, rgba(0, 240, 255, 0.08) 0%, transparent 50%)' }}
             />
@@ -136,7 +140,7 @@ export function AILab() {
             style={{ willChange: 'transform, opacity' }}
           >
             {/* Micro label */}
-            <div className="micro-label mb-4">{aiLabConfig.subtitle}</div>
+            <div className="micro-label mb-4">{aiLabData.subtitle}</div>
 
             {/* Content */}
             <div className="flex-1 flex flex-col justify-center">
@@ -145,7 +149,7 @@ export function AILab() {
                 ref={headlineRef}
                 className="text-2xl md:text-3xl lg:text-4xl xl:text-[44px] font-bold text-white leading-[1.1] tracking-tight mb-6"
               >
-                {headlineWords.map((word, i) => (
+                {headlineWords.map((word: string, i: number) => (
                   <span key={i} className="word inline-block mr-[0.25em]">
                     {word}
                   </span>
@@ -154,12 +158,12 @@ export function AILab() {
 
               {/* Description */}
               <p className="text-base md:text-lg text-[#A7B0C8] leading-relaxed max-w-xl mb-8">
-                {aiLabConfig.description}
+                {aiLabData.description}
               </p>
 
               {/* Experiments list */}
               <div ref={bulletsRef} className="space-y-3">
-                {aiLabConfig.experiments.map((experiment, index) => (
+                {experiments.map((experiment: string, index: number) => (
                   <div
                     key={index}
                     className="bullet-item flex items-center gap-3"
@@ -174,7 +178,7 @@ export function AILab() {
             {/* CTA */}
             <div className="mt-6 lg:mt-0">
               <button className="inline-flex items-center gap-2 text-sm text-[#00F0FF] hover:gap-3 transition-all duration-300 group">
-                {aiLabConfig.ctaText}
+                {aiLabData.ctaText}
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
             </div>

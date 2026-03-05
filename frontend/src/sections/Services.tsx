@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { servicesConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
 import { ChevronRight } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -14,7 +14,10 @@ export function Services() {
   const [, setActiveIndex] = useState<number | null>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
 
-  if (!servicesConfig.title || servicesConfig.services.length === 0) return null;
+  const { data } = useAppContent();
+  const servicesData = data?.services;
+
+  if (!servicesData?.title || !servicesData?.services || servicesData.services.length === 0) return null;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -73,9 +76,9 @@ export function Services() {
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
-  }, []);
+  }, [servicesData]);
 
-  const services = servicesConfig.services;
+  const services = servicesData.services;
 
   return (
     <section
@@ -91,21 +94,21 @@ export function Services() {
             ref={titleRef}
             className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4"
           >
-            {servicesConfig.title}
+            {servicesData.title}
           </h2>
           <p
             ref={subtitleRef}
             className="text-lg text-[#A7B0C8] max-w-2xl"
           >
-            {servicesConfig.subtitle}
+            {servicesData.subtitle}
           </p>
         </div>
 
         {/* Services cards grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-          {services.map((service, index) => (
+          {services.map((service: any, index: number) => (
             <div
-              key={service.id}
+              key={service.id || index}
               ref={(el) => {
                 cardsRef.current[index] = el;
               }}
@@ -123,11 +126,11 @@ export function Services() {
                     style={{ filter: 'brightness(0.75) saturate(0.9)' }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F1C] to-transparent" />
-                  
+
                   {/* Service number */}
                   <div className="absolute top-4 left-4">
                     <span className="text-4xl md:text-5xl font-bold text-white/10 font-mono">
-                      {service.id}
+                      {service.serviceId}
                     </span>
                   </div>
                 </div>
@@ -137,7 +140,7 @@ export function Services() {
                   <h3 className="text-xl md:text-2xl font-semibold text-white mb-3 group-hover:text-[#00F0FF] transition-colors duration-300">
                     {service.title}
                   </h3>
-                  
+
                   <p className="text-[#A7B0C8] text-sm md:text-base leading-relaxed flex-1">
                     {service.description}
                   </p>

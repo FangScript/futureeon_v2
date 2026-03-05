@@ -18,50 +18,52 @@ import { FAQ } from './sections/FAQ';
 import { Blog } from './sections/Blog';
 import { Contact } from './sections/Contact';
 import { Footer } from './sections/Footer';
-import { siteConfig } from './config';
+import { useAppContent } from './context/AppContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
 function App() {
+  const { data, isLoading } = useAppContent();
+
   useEffect(() => {
-    if (siteConfig.title) {
-      document.title = siteConfig.title;
+    if (data?.siteSettings?.title) {
+      document.title = data.siteSettings.title;
     }
-    if (siteConfig.language) {
-      document.documentElement.lang = siteConfig.language;
+    if (data?.siteSettings?.language) {
+      document.documentElement.lang = data.siteSettings.language;
     }
 
-    // Refresh ScrollTrigger after initial render
-    const timer = setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 100);
+    if (!isLoading) {
+      // Refresh ScrollTrigger after content paints
+      const timer = setTimeout(() => {
+        ScrollTrigger.refresh();
+      }, 500);
 
-    return () => {
-      clearTimeout(timer);
-    };
-  }, []);
+      return () => {
+        clearTimeout(timer);
+      };
+    }
+  }, [data, isLoading]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-[#00F0FF]" style={{ backgroundColor: '#05060B' }}>
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-8 h-8 border-2 border-[#00F0FF] border-t-transparent rounded-full animate-spin" />
+          <p className="micro-label">Initializing Core Systems...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-screen text-white overflow-x-hidden" style={{ backgroundColor: '#05060B' }}>
-      {/* Dot grid overlay */}
       <div className="dot-grid" />
-      
-      {/* Vignette overlay */}
       <div className="vignette" />
-      
-      {/* Noise texture overlay */}
       <div className="noise-overlay" />
-
-      {/* Custom cursor */}
       <CustomCursor />
-
-      {/* Particle field */}
       <ParticleField />
-
-      {/* Navigation */}
       <Navigation />
-
-      {/* Main content */}
       <main className="relative z-10">
         <Hero />
         <WhatWeDo />

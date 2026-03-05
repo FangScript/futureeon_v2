@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Send } from 'lucide-react';
-import { contactConfig } from '../config';
+import { useAppContent } from '../context/AppContext';
+import { submitContactMessage } from '../lib/api';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,8 +21,13 @@ export function Contact() {
     message: '',
   });
   const [, setFocusedField] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
-  if (!contactConfig.title) return null;
+  const { data } = useAppContent();
+  const contactData = data?.contact;
+
+  if (!contactData?.title) return null;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -96,9 +102,28 @@ export function Contact() {
     };
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Form submitted:', formData);
+    setIsSubmitting(true);
+    setSubmitStatus('idle');
+
+    try {
+      const success = await submitContactMessage(formData);
+      if (success) {
+        setSubmitStatus('success');
+        setFormData({ name: '', email: '', projectType: '', message: '' });
+        alert('Message sent successfully!');
+      } else {
+        setSubmitStatus('error');
+        alert('Failed to send message. Please try again.');
+      }
+    } catch (error) {
+      console.error("Error submitting:", error);
+      setSubmitStatus('error');
+      alert('An error occurred.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleInputChange = (
@@ -108,6 +133,8 @@ export function Contact() {
   ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
+
+  const options = contactData.projectTypeOptions || [];
 
   return (
     <section
@@ -125,12 +152,12 @@ export function Contact() {
             style={{ willChange: 'transform, opacity' }}
           >
             <img
-              src={contactConfig.image}
+              src={contactData.image}
               alt="Contact"
               className="w-full h-full object-cover"
               style={{ filter: 'brightness(0.85) saturate(0.9)' }}
             />
-            <div 
+            <div
               className="absolute inset-0 pointer-events-none"
               style={{ background: 'linear-gradient(135deg, rgba(0, 240, 255, 0.05) 0%, transparent 50%)' }}
             />
@@ -145,10 +172,10 @@ export function Contact() {
             {/* Title */}
             <div>
               <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-3">
-                {contactConfig.title}
+                {contactData.title}
               </h2>
               <p className="text-base md:text-lg text-[#A7B0C8]">
-                {contactConfig.subtitle}
+                {contactData.subtitle}
               </p>
             </div>
 
@@ -163,7 +190,7 @@ export function Contact() {
                 {/* Name */}
                 <div className="form-field relative">
                   <label className="block text-xs text-[#A7B0C8] mb-1.5">
-                    {contactConfig.nameLabel}
+                    {contactData.nameLabel || 'Your Name'}
                   </label>
                   <input
                     type="text"
@@ -180,7 +207,7 @@ export function Contact() {
                 {/* Email */}
                 <div className="form-field relative">
                   <label className="block text-xs text-[#A7B0C8] mb-1.5">
-                    {contactConfig.emailLabel}
+                    {contactData.emailLabel || 'Email Address'}
                   </label>
                   <input
                     type="email"
@@ -198,7 +225,7 @@ export function Contact() {
               {/* Project Type */}
               <div className="form-field relative">
                 <label className="block text-xs text-[#A7B0C8] mb-1.5">
-                  {contactConfig.projectTypeLabel}
+                  {contactData.projectTypeLabel || 'Project Type'}
                 </label>
                 <select
                   name="projectType"
@@ -209,9 +236,9 @@ export function Contact() {
                   className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-[#00F0FF] transition-colors duration-300 appearance-none cursor-pointer"
                 >
                   <option value="" className="bg-[#0B0F1C]">
-                    {contactConfig.projectTypePlaceholder}
+                    {contactData.projectTypePlaceholder || 'Select a project type'}
                   </option>
-                  {contactConfig.projectTypeOptions.map((option) => (
+                  {options.map((option: any) => (
                     <option key={option.value} value={option.value} className="bg-[#0B0F1C]">
                       {option.label}
                     </option>
@@ -222,7 +249,7 @@ export function Contact() {
               {/* Message */}
               <div className="form-field relative">
                 <label className="block text-xs text-[#A7B0C8] mb-1.5">
-                  {contactConfig.messageLabel}
+                  {contactData.messageLabel || 'Message'}
                 </label>
                 <textarea
                   name="message"
@@ -238,11 +265,19 @@ export function Contact() {
               {/* Submit button */}
               <button
                 type="submit"
-                className="btn-accent w-full md:w-auto flex items-center justify-center gap-2 mt-4"
+                disabled={isSubmitting}
+                className="btn-accent w-full md:w-auto flex items-center justify-center gap-2 mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {contactConfig.submitButtonText}
-                <Send className="w-4 h-4" />
+                {isSubmitting ? 'Sending...' : (contactData.submitButtonText || 'Send Message')}
+                {!isSubmitting && <Send className="w-4 h-4" />}
               </button>
+
+              {submitStatus === 'success' && (
+                <p className="text-sm text-green-400 mt-2">Message sent successfully!</p>
+              )}
+              {submitStatus === 'error' && (
+                <p className="text-sm text-red-400 mt-2">Failed to send message. Please try again.</p>
+              )}
             </form>
           </div>
         </div>
